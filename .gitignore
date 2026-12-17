@@ -14,11 +14,11 @@ env/
 # ===== PyInstaller 打包产物 =====
 build/
 dist/
-out_put/
+.output/
 *.spec
 
 # ===== 运行/测试临时文件 =====
-_temp/
+.temp/
 test_*.py
 *.mp4
 *.zip
@@ -32,6 +32,7 @@ polyflix-*.zip
 *.swp
 *.swo
 *~
+.workbuddy/
 
 # ===== 系统文件 =====
 .DS_Store

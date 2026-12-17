@@ -252,7 +252,11 @@ const modalBtn = document.getElementById("modal-btn");
 
 function showModal(title, bodyHtml) {
     const modal = modalOverlay.querySelector(".modal");
-    if (modal) modal.classList.remove("modal-about");
+    if (modal) {
+        modal.classList.remove("modal-about");
+        const oldClose = modal.querySelector(".about-close");
+        if (oldClose) oldClose.remove();
+    }
     modalTitle.textContent = title;
     modalBody.innerHTML = bodyHtml;
     setModalOpen(modalOverlay, true);
@@ -1526,39 +1530,121 @@ document.getElementById("new-file-btn").addEventListener("click", () => {
     showToast("已清空，可重新开始", "success");
 });
 
+// 复制文本：优先 Clipboard API，失败时退回 execCommand
+async function copyPlainText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+    }
+}
+
+// 关于弹窗：点击频道号复制
+document.addEventListener("click", async e => {
+    const btn = e.target.closest(".about-channel-copy");
+    if (!btn) return;
+    const text = btn.dataset.copy || "";
+    if (!text) return;
+    const ok = await copyPlainText(text);
+    showToast(ok ? `已复制频道号：${text}` : "复制失败，请手动复制频道号", ok ? "success" : "error");
+});
+
 // ---- "关于"按钮：弹模态框显示软件信息、作者、社交平台、姊妹项目 ----
 document.getElementById("about-btn").addEventListener("click", () => {
-    // 版本号取 footer 已渲染的 #version 文本（由 /api/version 填充）
+    // 版本号取 footer 已渲染的 #version 文本（由 /api/version 填充，形如 v26.12.17）
     const verEl = document.getElementById("version");
     const ver = verEl ? verEl.textContent.trim() : "";
+    const icoTv =
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+        `<rect x="3" y="6" width="18" height="13" rx="3"/>` +
+        `<path d="M8.5 2.5 11 5.5M15.5 2.5 13 5.5"/>` +
+        `<path d="M8.5 11.5v3M15.5 11.5v3"/>` +
+        `</svg>`;
+    const icoRepo =
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/>` +
+        `<path d="M5 19a2.5 2.5 0 0 1 2.5-2.5H19"/>` +
+        `<path d="M9 7h6M9 10.5h4"/>` +
+        `</svg>`;
+    const icoFilm =
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+        `<rect x="3" y="4" width="18" height="16" rx="2.5"/>` +
+        `<path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>` +
+        `</svg>`;
     const body =
-        `<div class="about-box">` +
-        `<div class="about-logo">` +
-        `<img src="/static/PolyFlix-logo.png?v=20260921c" alt="影藏 PolyFlix">` +
-        `<div class="about-name">影藏 <span class="brand-en">PolyFlix</span></div>` +
-        `<div class="about-author">作者：莫莫先生</div>` +
+        `<div class="about">` +
+        `<header class="about-hero">` +
+        `<div class="about-logo-tile"><img src="/static/PolyFlix-logo.png?v=20260921c" alt="影藏 PolyFlix"></div>` +
+        `<div class="about-headline">` +
+        `<div class="about-name-row">` +
+        `<h2 class="about-name">影藏 <span class="brand-en">PolyFlix</span></h2>` +
+        (ver ? `<span class="about-ver">${escapeHtml(ver)}</span>` : ``) +
         `</div>` +
-        `<div class="about-info">` +
-        `<p>把秘密藏进一段能正常播放的 MP4 视频里。两种模式：</p>` +
-        `<p class="about-item">· 文件隐藏模式（MP4+ZIP 拼接，改后缀 .zip 解压取出）</p>` +
-        `<p class="about-item">· 双视频模式（隐藏视频原样存进 MP4，配合姊妹项目影现播放器直接播放）</p>` +
-        `<p><b>Bilibili：</b> 莫莫先生 ` +
-        `<a href="https://space.bilibili.com/255947051" target="_blank" rel="noopener">` +
-        `https://space.bilibili.com/255947051</a></p>` +
-        `<p><b>本项目仓库：</b><br>` +
-        `<a href="https://github.com/hcllmsx/PolyFlix" target="_blank" rel="noopener">` +
-        `https://github.com/hcllmsx/PolyFlix</a></p>` +
-        `<p><b>姊妹项目 · 影现播放器 PolyFlixPlayer</b><br>` +
-        `<a href="https://github.com/hcllmsx/PolyFlixPlayer" target="_blank" rel="noopener">` +
-        `https://github.com/hcllmsx/PolyFlixPlayer</a></p>` +
-        `<p><b>建议反馈：</b>` +
-        `<a href="https://docs.qq.com/form/page/DRHJ3bmd6Q3RqaENT" target="_blank" rel="noopener">` +
-        `软件意见建议反馈收集表</a></p>` +
-        `<p><b>开源协议：</b>本项目基于 GPL-3.0 协议开源</p>` +
+        `<p class="about-tagline">把秘密藏进一段能正常播放的 MP4 视频里</p>` +
+        `<p class="about-author">作者 · 莫莫先生</p>` +
         `</div>` +
+        `</header>` +
+        `<div class="about-modes">` +
+        `<div class="about-mode">` +
+        `<span class="about-mode-icon about-mode-icon-zip">📦</span>` +
+        `<div><div class="about-mode-name">文件隐藏模式</div>` +
+        `<p>MP4 + ZIP 拼接，改后缀 <code>.zip</code> 解压取出隐藏文件</p></div>` +
+        `</div>` +
+        `<div class="about-mode">` +
+        `<span class="about-mode-icon about-mode-icon-dual">🎬</span>` +
+        `<div><div class="about-mode-name">双视频模式</div>` +
+        `<p>隐藏视频原样存进 MP4，配合姊妹项目影现播放器直接播放</p></div>` +
+        `</div>` +
+        `</div>` +
+        `<section class="about-links-section">` +
+        `<h3 class="about-section-title">相关链接</h3>` +
+        `<div class="about-links">` +
+        `<a class="about-link" href="https://space.bilibili.com/255947051" title="https://space.bilibili.com/255947051" target="_blank" rel="noopener">` +
+        `<span class="about-link-icon">${icoTv}</span>` +
+        `<span class="about-link-text"><span class="about-link-name">Bilibili</span>` +
+        `<span class="about-link-sub">莫莫先生 · 视频主页</span></span>` +
+        `<span class="about-link-arrow">↗</span>` +
+        `</a>` +
+        `<a class="about-link" href="https://github.com/hcllmsx/PolyFlix" title="https://github.com/hcllmsx/PolyFlix" target="_blank" rel="noopener">` +
+        `<span class="about-link-icon">${icoRepo}</span>` +
+        `<span class="about-link-text"><span class="about-link-name">本项目仓库</span>` +
+        `<span class="about-link-sub">基于 GPL-3.0 协议开源</span></span>` +
+        `<span class="about-link-arrow">↗</span>` +
+        `</a>` +
+        `<a class="about-link" href="https://github.com/hcllmsx/PolyFlixPlayer" title="https://github.com/hcllmsx/PolyFlixPlayer" target="_blank" rel="noopener">` +
+        `<span class="about-link-icon">${icoFilm}</span>` +
+        `<span class="about-link-text"><span class="about-link-name">影现播放器</span>` +
+        `<span class="about-link-sub">PolyFlixPlayer · 姊妹项目</span></span>` +
+        `<span class="about-link-arrow">↗</span>` +
+        `</a>` +
+        `</div>` +
+        `</section>` +
+        `<section class="about-channel">` +
+        `<h3 class="about-section-title">QQ 频道社区</h3>` +
+        `<div class="about-channel-card">` +
+        `<div class="about-channel-qr"><img src="/static/qqpd-mmxs.svg" alt="QQ 频道二维码"></div>` +
+        `<div class="about-channel-info">` +
+        `<div class="about-channel-name">莫莫先生 · QQ 频道` +
+        `<button type="button" class="about-channel-copy" data-copy="pd95909710" title="点击复制频道号" aria-label="复制频道号 pd95909710"> pd95909710 </button></div>` +
+        `<p class="about-channel-desc">作者各项目的讨论分区，欢迎反馈问题、交流想法</p>` +
+        `<div class="about-channel-link-row">QQ频道链接：` +
+        `<a class="about-channel-link" href="https://pd.qq.com/s/1llhjcm8e9" target="_blank" rel="noopener">https://pd.qq.com/s/1llhjcm8e9</a></div>` +
+        `</div>` +
+        `</div>` +
+        `</section>` +
         `</div>`;
     showModal(`影藏 PolyFlix${ver ? " " + ver : ""}`, body);
-    // 关于框专属样式：加宽、左对齐；隐藏警告图标与底部按钮；右上角加 ✕ 关闭
+    // 关于框专属样式：隐藏默认标题/警告图标/底部按钮，右上角加 ✕ 关闭
     const modal = document.querySelector(".modal");
     modal.classList.add("modal-about");
     let closeX = modal.querySelector(".about-close");

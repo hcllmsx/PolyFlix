@@ -4,7 +4,7 @@
     python build_exe.py
 
 输出：
-    out_put/PolyFlix/PolyFlix.exe  （--onedir 模式，整个文件夹即可分发）
+    .output/PolyFlix/PolyFlix.exe  （--onedir 中间产物，供 build_installer.py 编译安装包）
 
 首次打包需 1-3 分钟，之后再打会快些。
 """
@@ -26,7 +26,7 @@ ORIGINAL_EXE   = "PolyFlix.exe"                         # 原始文件名
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERSION_FILE = os.path.join(HERE, "VERSION")
 VERSION_INFO_FILE = os.path.join(HERE, "version_info.txt")
-OUT_DIR = os.path.join(HERE, "out_put")
+OUT_DIR = os.path.join(HERE, ".output")
 
 # 不需要打包 ffmpeg：外壳 MP4 的「备注」由 mutagen（纯 Python，200KB）写入，
 # 就地改 moov 元数据，不重新编码，1GB 文件约 0.07s。
@@ -159,8 +159,8 @@ def main():
     ret = subprocess.run(cmd)
     if ret.returncode == 0:
         print("\n[OK] 打包完成！")
-        print("    输出目录：out_put/PolyFlix/")
-        print("    双击 out_put/PolyFlix/PolyFlix.exe 即可运行")
+        print("    输出目录：.output/PolyFlix/")
+        print("    双击 .output/PolyFlix/PolyFlix.exe 即可运行")
     else:
         print("\n[FAIL] 打包失败，请看上方日志")
         sys.exit(1)

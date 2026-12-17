@@ -18,7 +18,7 @@ MP4 外壳（伪装层，正常播放）
 
 ## 快速开始（Windows）
 
-前往 [Releases](https://github.com/hcllmsx/PolyFlix/releases) 或官网 <https://polyflix.sxrec.com/> 获取便携版压缩包，解压后直接运行 `PolyFlix.exe` 即可（无需额外安装 Python 或 ffmpeg）。
+前往 [Releases](https://github.com/hcllmsx/PolyFlix/releases) 或官网 <https://polyflix.sxrec.com/> 获取 Windows 安装包（`PolyFlix-v<版本号>-setup.exe`），运行安装即可（无需额外安装 Python 或 ffmpeg）。
 
 ## 从源码运行
 
@@ -31,14 +31,14 @@ python -m uvicorn app:app --host 127.0.0.1 --port 18181
 
 浏览器打开 `http://127.0.0.1:18181`。
 
-如需打包为便携版 exe：
+如需生成 Windows 安装包（需本机已安装 Inno Setup 6/7）：
 
 ```bash
 python build_exe.py
-python make_zip.py
+python build_installer.py
 ```
 
-产物位于 `out_put/PolyFlix/` 及 `out_put/PolyFlix-v<版本号>-portable.zip`。
+产物位于 `.output/`：`PolyFlix-v<版本号>-setup.exe` 及 `.sha256` 校验文件。
 
 ## 使用方法
 
@@ -80,10 +80,6 @@ python make_zip.py
 | 外壳伪装视频 | ❌ 拦下并提示 | 再拼一层会让原有隐藏数据夹在文件中间，标准工具取不出来（数据会丢） |
 | 文件隐藏模式的「要隐藏的文件」 | ✅ 允许（套娃） | 解压得到产物本身，再解一次即可 |
 | 双视频模式的「隐藏视频」 | ❌ 拦下并提示 | 影现播放器只会播放它的外壳视频，内层解不出来，等于白藏一层；要嵌套请用文件隐藏模式 |
-
-## 反馈与建议
-
-遇到问题或有新想法？欢迎通过问卷告诉我们：[软件意见建议反馈收集表](https://docs.qq.com/form/page/DRHJ3bmd6Q3RqaENT)。
 
 ## 开源协议
 
